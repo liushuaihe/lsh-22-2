@@ -96,19 +96,39 @@ export const useInventoryStore = create<InventoryState>()(
         const allocResult = allocateFIFO(skuId, quantity, batches, tempLocks);
 
         if (!allocResult.success) {
+          const { operationLogs, alerts } = get();
+          const message = allocResult.alert?.message || '出库失败';
+          const duplicateLog = operationLogs.find(log =>
+            log.type === 'outbound' &&
+            log.skuId === skuId &&
+            log.quantity === quantity &&
+            log.status === 'failed' &&
+            log.message === message
+          );
+          if (duplicateLog) {
+            return allocResult;
+          }
+          const duplicateAlert = alerts.find(alert =>
+            alert.type === allocResult.alert?.type &&
+            alert.skuId === skuId &&
+            alert.level === 'error' &&
+            !alert.isRead &&
+            alert.message === message
+          );
+
           const log: OperationLog = {
             id: generateId(),
             type: 'outbound',
             skuId,
             quantity,
             status: 'failed',
-            message: allocResult.alert?.message || '出库失败',
+            message,
             createdAt: now
           };
 
           set(state => ({
             operationLogs: [log, ...state.operationLogs],
-            alerts: allocResult.alert ? [allocResult.alert, ...state.alerts] : state.alerts
+            alerts: allocResult.alert && !duplicateAlert ? [allocResult.alert, ...state.alerts] : state.alerts
           }));
 
           return allocResult;

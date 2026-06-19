@@ -18,13 +18,14 @@ export default function Dashboard() {
   
   const { skus, batches, alerts } = useInventoryStore();
 
-  const previewAllocations = useMemo(() => {
+  const preview = useMemo(() => {
     if (activeTab !== 'outbound' || !outboundSku || !outboundQuantity) return null;
     const qty = parseInt(outboundQuantity);
     if (qty <= 0) return null;
-    const result = previewFIFOAllocation(outboundSku, qty, batches);
-    return result.allocations;
+    return previewFIFOAllocation(outboundSku, qty, batches);
   }, [activeTab, outboundSku, outboundQuantity, batches]);
+
+  const previewAllocations = preview?.canFulfill ? preview.allocations : null;
 
   const totalStock = useMemo(() => {
     return skus.reduce((sum, s) => sum + s.totalStock, 0);

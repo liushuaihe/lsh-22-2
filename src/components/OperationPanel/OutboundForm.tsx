@@ -13,6 +13,7 @@ export function OutboundForm({ onStateChange }: OutboundFormProps) {
   const [selectedSku, setSelectedSku] = useState('');
   const [quantity, setQuantity] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSkuChange = (value: string) => {
     setSelectedSku(value);
@@ -33,16 +34,22 @@ export function OutboundForm({ onStateChange }: OutboundFormProps) {
     return previewFIFOAllocation(selectedSku, qty, batches);
   }, [selectedSku, quantity, batches]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
 
     if (!selectedSku || !quantity) return;
+    if (isSubmitting) return;
 
     const qty = parseInt(quantity);
     if (qty <= 0) return;
 
+    setIsSubmitting(true);
     const result = outbound(selectedSku, qty);
+    
+    setTimeout(() => {
+      setIsSubmitting(false);
+    }, 500);
 
     if (result.success) {
       setSelectedSku('');
@@ -168,7 +175,7 @@ export function OutboundForm({ onStateChange }: OutboundFormProps) {
 
       <button
         type="submit"
-        disabled={!selectedSku || !quantity}
+        disabled={!selectedSku || !quantity || isSubmitting}
         className="w-full py-4 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 disabled:from-slate-600 disabled:to-slate-600 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20 hover:shadow-cyan-500/40"
       >
         <ArrowUpCircle size={20} />
