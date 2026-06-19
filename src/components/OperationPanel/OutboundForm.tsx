@@ -107,7 +107,7 @@ export function OutboundForm({ onStateChange }: OutboundFormProps) {
           placeholder="请输入数量"
           required
         />
-        {preview && (
+        {preview && !errorMessage && (
           <div className={`mt-2 flex items-center gap-2 text-sm ${
             preview.canFulfill ? 'text-emerald-400' : 'text-red-400'
           }`}>
@@ -120,7 +120,7 @@ export function OutboundForm({ onStateChange }: OutboundFormProps) {
         )}
       </div>
 
-      {preview && preview.allocations.length > 0 && (
+      {preview && preview.canFulfill && preview.allocations.length > 0 && !errorMessage && (
         <div className="p-4 bg-slate-800/50 rounded-lg border border-slate-700">
           <h4 className="text-sm font-medium text-slate-300 mb-3 flex items-center gap-2">
             <Package size={14} className="text-cyan-400" />
